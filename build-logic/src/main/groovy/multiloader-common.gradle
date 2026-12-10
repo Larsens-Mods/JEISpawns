@@ -27,6 +27,14 @@ repositories {
         name = "Architectury"
         url = "https://maven.architectury.dev"
     }
+    maven {
+        name = "GitHubPackages"
+        url = uri("https://maven.pkg.github.com/larsens-mods/ddrvpcore")
+        credentials {
+            username = project.findProperty("gpr.user") ?: System.getenv("GITHUB_USERNAME")
+            password = project.findProperty("gpr.key") ?: System.getenv("GITHUB_TOKEN")
+        }
+    }
 }
 
 tasks.withType(Jar).configureEach {

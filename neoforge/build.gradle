@@ -61,8 +61,8 @@ sourceSets.configureEach {
 }
 
 dependencies {
-    compileOnly "de.larsensmods.ddrvpcore:ddrvpcore-neoforge-$rootProject.minecraft_version:$rootProject.ddrvpcore_version"
-    runtimeOnly "de.larsensmods.ddrvpcore:ddrvpcore-neoforge-$rootProject.minecraft_version:$rootProject.ddrvpcore_version"
+    compileOnly "de.larsensmods.ddrvpcore:ddrvpcore-neoforge:$rootProject.minecraft_version-$rootProject.ddrvpcore_version"
+    runtimeOnly "de.larsensmods.ddrvpcore:ddrvpcore-neoforge:$rootProject.minecraft_version-$rootProject.ddrvpcore_version"
 
     compileOnlyApi "mezz.jei:jei-$rootProject.minecraft_version-neoforge-api:$rootProject.jei_version"
     runtimeOnly "mezz.jei:jei-$rootProject.minecraft_version-neoforge:$rootProject.jei_version"
