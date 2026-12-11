@@ -34,7 +34,7 @@ side = "BOTH"
 modId = "ddrvpcore"
 type="required"
 versionRange = "[${ddrvpcore_version},)"
-ordering = "NONE"
+ordering = "BEFORE"
 side = "CLIENT"
 
 [[dependencies.${mod_id}]]

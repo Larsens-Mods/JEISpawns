@@ -11,6 +11,7 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 public class JEISpawnsForge {
 
     public JEISpawnsForge(IEventBus eventBus) {
+        JEISpawns.preInit();
         JEISpawns.init();
     }
 

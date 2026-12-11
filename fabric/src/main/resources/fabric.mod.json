@@ -17,6 +17,9 @@
     "entrypoints": {
         "main": [
             "de.larsensmods.jeispawns.JEISpawnsFabric"
+        ],
+        "preLaunch": [
+            "de.larsensmods.jeispawns.JEISpawnsFabric"
         ]
     },
     "mixins": [

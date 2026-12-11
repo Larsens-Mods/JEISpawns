@@ -1,6 +1,7 @@
 package de.larsensmods.jeispawns;
 
 import de.larsensmods.ddrvpcore.api.cache.DataCache;
+import de.larsensmods.ddrvpcore.api.loot.WrappedLootTable;
 import de.larsensmods.ddrvpcore.api.networking.Channels;
 import de.larsensmods.jeispawns.client.ClientDataStore;
 import de.larsensmods.jeispawns.data.MobSpawnData;
@@ -19,6 +20,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings;
+import net.minecraft.world.level.storage.loot.LootTable;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -30,10 +32,14 @@ public class JEISpawns {
 
     private static boolean loaded = false;
 
-    public static void init() {
-        Constants.LOG.info("The ID for diamonds is {}", BuiltInRegistries.ITEM.getKey(Items.DIAMOND));
+    public static void preInit() {
+        Constants.LOG.info("PreInit");
 
         Channels.registerChannel(SpawnsChannel.INSTANCE);
+    }
+
+    public static void init() {
+        Constants.LOG.info("The ID for diamonds is {}", BuiltInRegistries.ITEM.getKey(Items.DIAMOND));
 
         //TODO: Caching config check
         ClientDataStore.SPAWN_DATA = DataCache.readCache(MobSpawnData.EMPTY);
@@ -54,20 +60,18 @@ public class JEISpawns {
                 MobSpawnSettings spawnSettings = entry != null ? entry.applyModifier(EnvironmentAttributes.NATURAL_MOB_SPAWNS.defaultValue()) : EnvironmentAttributes.NATURAL_MOB_SPAWNS.defaultValue();
 
                 Constants.LOG.info("Biome {}:", biomeKey.identifier());
-                Map<MobCategory, List<EntityType<?>>> types = new HashMap<>();
-                mobSpawnData.data.put(biomeKey, types);
 
-                //TODO: Evaluate
                 for(MobCategory cat : MobCategory.values()){
                     WeightedList<MobSpawnSettings.SpawnerData> data = spawnSettings.getMobsInCategory(cat);
                     if(data != null) {
                         Constants.LOG.info(" - Category {}:", cat.getName());
-                        List<EntityType<?>> entityTypes = new ArrayList<>();
-                        types.put(cat, entityTypes);
                         for (Weighted<MobSpawnSettings.SpawnerData> spawn : data.unwrap()) {
                             MobSpawnSettings.SpawnerData spawnData = spawn.value();
                             Constants.LOG.info("   - type {}; count {} to {}; weight {}", spawnData.type().getDescriptionId(), spawnData.count().minInclusive(), spawnData.count().maxInclusive(), spawn.weight());
-                            entityTypes.add(spawnData.type());
+
+                            if(mobSpawnData.addEntry(biomeKey, cat, buildEntry(spawnData.type(), spawnData.count().minInclusive(), spawnData.count().maxInclusive(), spawn.weight()))){
+                                mobSpawnData.addLoot(buildLoot(spawnData.type(), lootRegistry));
+                            }
                         }
                     }
                 }
@@ -77,5 +81,22 @@ public class JEISpawns {
 
             loaded = true;
         }
+    }
+
+    private static MobSpawnData.MobSpawnEntry buildEntry(EntityType<?> entityType, int minCount, int maxCount, int weight){
+        return new MobSpawnData.MobSpawnEntry(entityType, minCount, maxCount, weight);
+    }
+
+    private static MobSpawnData.EntityLootEntry buildLoot(EntityType<?> entityType, ReloadableServerRegistries.Holder lootRegistry){
+        MobSpawnData.EntityLootEntry entry = new MobSpawnData.EntityLootEntry(entityType);
+
+        if(entityType.getDefaultLootTable().isPresent()){
+            LootTable dropTable = lootRegistry.getLootTable(entityType.getDefaultLootTable().get());
+            WrappedLootTable wrappedTable = WrappedLootTable.wrap(dropTable);
+            Constants.LOG.info("LOOT WRAPPING: {} pools for {}", wrappedTable.pools().size(), entityType.getDescriptionId());
+            //TODO: Build data
+        }
+
+        return entry;
     }
 }

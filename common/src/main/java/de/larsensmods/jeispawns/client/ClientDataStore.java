@@ -13,15 +13,19 @@ public class ClientDataStore {
         DataCache.writeCache(data);
 
         Constants.LOG.info("LIST BIOME DATA CLIENT:");
-        data.data.forEach((biome, catList) -> {
+        data.getEntries().forEach((biome, catList) -> {
             Constants.LOG.info("Biome {}:", biome.identifier());
             catList.forEach((category, types) -> {
                 Constants.LOG.info(" - Category {}:", category.getName());
                 types.forEach(type -> {
-                    Constants.LOG.info("   - {}", type.getDescriptionId());
+                    Constants.LOG.info("   - {} with count {} to {} and weight {}", type.type().getDescriptionId(), type.minCount(), type.maxCount(), type.weight());
                 });
             });
         });
+        Constants.LOG.info("LOOT DATA:");
+        data.getLootTypes().forEach(((entityType, lootEntry) -> {
+            Constants.LOG.info(" - {} found", entityType.getDescriptionId());
+        }));
     }
 
 }

@@ -7,8 +7,6 @@ import de.larsensmods.jeispawns.data.MobSpawnData;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 
-import java.nio.charset.StandardCharsets;
-
 public class SpawnsChannel extends Channel {
 
     public static final Identifier IDENTIFIER = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "spawns_sync");
