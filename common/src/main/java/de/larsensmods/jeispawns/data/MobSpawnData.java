@@ -1,11 +1,17 @@
 package de.larsensmods.jeispawns.data;
 
+import com.google.gson.JsonElement;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.JsonOps;
 import de.larsensmods.ddrvpcore.Constants;
 import de.larsensmods.ddrvpcore.api.data.IDataObject;
+import de.larsensmods.ddrvpcore.api.loot.WrappedLootTable;
 import io.netty.buffer.Unpooled;
+import io.netty.handler.codec.DecoderException;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.LenientJsonParser;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.Biome;
@@ -82,7 +88,7 @@ public class MobSpawnData implements IDataObject<MobSpawnData> {
         lootTypes.forEach((entityType, lootEntry) -> {
             buffer.writeInt(typeList.contains(entityType) ? typeList.indexOf(entityType) : -1);
             buffer.writeJsonWithCodec(EntityType.CODEC, entityType);
-            //TODO: Write Loot Entry
+            lootEntry.wrappedTable.writeTo(buffer);
         });
 
         //Write temporary buffer to real buffer
@@ -100,11 +106,14 @@ public class MobSpawnData implements IDataObject<MobSpawnData> {
         for(int i = 0; i < lootTypeSize; i++){
             int bufferIndex = buffer.readInt();
             EntityType<?> entityType = buffer.readLenientJsonWithCodec(EntityType.CODEC);
-            EntityLootEntry lootEntry = new EntityLootEntry(entityType);
-            //TODO: Read Loot Entry
+
+            WrappedLootTable lootTable = WrappedLootTable.readFrom(buffer);
+            EntityLootEntry lootEntry = new EntityLootEntry(entityType, lootTable);
 
             typeLootMap.put(bufferIndex, lootEntry);
             result.addLoot(lootEntry);
+
+            Constants.LOG.info("Read {} with {} loot pools", entityType.getDescriptionId(), lootTable.pools().size());
         }
 
         //Read BiomeMap (written to temp buffer) second
@@ -133,6 +142,6 @@ public class MobSpawnData implements IDataObject<MobSpawnData> {
 
     public record MobSpawnEntry(EntityType<?> type, int minCount, int maxCount, int weight) {}
 
-    public record EntityLootEntry(EntityType<?> type) {}
+    public record EntityLootEntry(EntityType<?> type, WrappedLootTable wrappedTable) {}
 
 }

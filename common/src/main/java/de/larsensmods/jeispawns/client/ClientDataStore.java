@@ -24,7 +24,7 @@ public class ClientDataStore {
         });
         Constants.LOG.info("LOOT DATA:");
         data.getLootTypes().forEach(((entityType, lootEntry) -> {
-            Constants.LOG.info(" - {} found", entityType.getDescriptionId());
+            Constants.LOG.info(" - {} found with a table with {} pools", entityType.getDescriptionId(), lootEntry.wrappedTable().pools().size());
         }));
     }
 

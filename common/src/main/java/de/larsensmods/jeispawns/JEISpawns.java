@@ -6,6 +6,7 @@ import de.larsensmods.ddrvpcore.api.networking.Channels;
 import de.larsensmods.jeispawns.client.ClientDataStore;
 import de.larsensmods.jeispawns.data.MobSpawnData;
 import de.larsensmods.jeispawns.networking.SpawnsChannel;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
@@ -22,11 +23,6 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.storage.loot.LootTable;
 import org.jspecify.annotations.Nullable;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 public class JEISpawns {
 
@@ -48,6 +44,7 @@ public class JEISpawns {
     public static void buildData(Registry<Biome> biomeRegistry, MinecraftServer server){
         if(!loaded) {
             ReloadableServerRegistries.Holder lootRegistry = server.reloadableRegistries();
+            HolderLookup.Provider lookupProvider = server.registryAccess();
 
             MobSpawnData mobSpawnData = new MobSpawnData();
 
@@ -70,7 +67,7 @@ public class JEISpawns {
                             Constants.LOG.info("   - type {}; count {} to {}; weight {}", spawnData.type().getDescriptionId(), spawnData.count().minInclusive(), spawnData.count().maxInclusive(), spawn.weight());
 
                             if(mobSpawnData.addEntry(biomeKey, cat, buildEntry(spawnData.type(), spawnData.count().minInclusive(), spawnData.count().maxInclusive(), spawn.weight()))){
-                                mobSpawnData.addLoot(buildLoot(spawnData.type(), lootRegistry));
+                                mobSpawnData.addLoot(buildLoot(spawnData.type(), lootRegistry, lookupProvider));
                             }
                         }
                     }
@@ -87,16 +84,15 @@ public class JEISpawns {
         return new MobSpawnData.MobSpawnEntry(entityType, minCount, maxCount, weight);
     }
 
-    private static MobSpawnData.EntityLootEntry buildLoot(EntityType<?> entityType, ReloadableServerRegistries.Holder lootRegistry){
-        MobSpawnData.EntityLootEntry entry = new MobSpawnData.EntityLootEntry(entityType);
+    private static MobSpawnData.EntityLootEntry buildLoot(EntityType<?> entityType, ReloadableServerRegistries.Holder lootRegistry, HolderLookup.Provider lookupProvider){
+        WrappedLootTable lootTable = WrappedLootTable.EMPTY;
 
         if(entityType.getDefaultLootTable().isPresent()){
             LootTable dropTable = lootRegistry.getLootTable(entityType.getDefaultLootTable().get());
-            WrappedLootTable wrappedTable = WrappedLootTable.wrap(dropTable);
-            Constants.LOG.info("LOOT WRAPPING: {} pools for {}", wrappedTable.pools().size(), entityType.getDescriptionId());
-            //TODO: Build data
+            lootTable = WrappedLootTable.wrap(dropTable, lookupProvider);
+            Constants.LOG.info("LOOT WRAPPING: {} pools for {}", lootTable.pools().size(), entityType.getDescriptionId());
         }
 
-        return entry;
+        return new MobSpawnData.EntityLootEntry(entityType, lootTable);
     }
 }
