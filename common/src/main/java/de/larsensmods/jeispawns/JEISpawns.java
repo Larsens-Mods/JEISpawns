@@ -3,9 +3,11 @@ package de.larsensmods.jeispawns;
 import de.larsensmods.ddrvpcore.api.cache.DataCache;
 import de.larsensmods.ddrvpcore.api.loot.WrappedLootTable;
 import de.larsensmods.ddrvpcore.api.networking.Channels;
+import de.larsensmods.ddrvpcore.api.viewer.ViewerPluginRegistry;
 import de.larsensmods.jeispawns.client.ClientDataStore;
 import de.larsensmods.jeispawns.data.MobSpawnData;
 import de.larsensmods.jeispawns.networking.SpawnsChannel;
+import de.larsensmods.jeispawns.viewer.JEISpawnsViewerPlugin;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -32,6 +34,7 @@ public class JEISpawns {
         Constants.LOG.info("PreInit");
 
         Channels.registerChannel(SpawnsChannel.INSTANCE);
+        ViewerPluginRegistry.register(new JEISpawnsViewerPlugin());
     }
 
     public static void init() {

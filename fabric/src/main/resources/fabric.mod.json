@@ -31,10 +31,6 @@
         "minecraft": "~${minecraft_version}",
         "java": ">=${java_version}",
         "ddrvpcore": ">=${ddrvpcore_version}"
-    },
-    "suggests": {
-        "jei": ">=${jei_version}",
-        "roughlyenoughitems": ">=${rei_version}"
     }
 }
   

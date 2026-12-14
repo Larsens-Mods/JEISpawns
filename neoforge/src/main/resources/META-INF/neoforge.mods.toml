@@ -36,17 +36,3 @@ type="required"
 versionRange = "[${ddrvpcore_version},)"
 ordering = "BEFORE"
 side = "CLIENT"
-
-[[dependencies.${mod_id}]]
-modId = "jei"
-type = "optional"
-versionRange = "[${jei_version},)"
-ordering = "NONE"
-side = "CLIENT"
-
-[[dependencies.${mod_id}]]
-modId = "roughlyenoughitems"
-type = "optional"
-versionRange = "[${rei_version},)"
-ordering = "NONE"
-side = "CLIENT"
