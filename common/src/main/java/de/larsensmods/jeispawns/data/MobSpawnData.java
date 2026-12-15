@@ -1,17 +1,12 @@
 package de.larsensmods.jeispawns.data;
 
-import com.google.gson.JsonElement;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.JsonOps;
 import de.larsensmods.ddrvpcore.Constants;
 import de.larsensmods.ddrvpcore.api.data.IDataObject;
 import de.larsensmods.ddrvpcore.api.loot.WrappedLootTable;
 import io.netty.buffer.Unpooled;
-import io.netty.handler.codec.DecoderException;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.LenientJsonParser;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.Biome;
