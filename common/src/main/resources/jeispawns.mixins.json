@@ -3,10 +3,14 @@
   "minVersion": "0.8",
   "package": "de.larsensmods.jeispawns.mixin",
   "compatibilityLevel": "JAVA_25",
-  "mixins": [],
-  "client": [
-    "MixinMinecraft"
+  "mixins": [
+    "DataComponentExactPredicateAccessor",
+    "EnchantedCountIncreaseFunctionAccessor",
+    "EntityPredicateAccessor",
+    "SetItemCountFunctionAccessor",
+    "SetPotionFunctionAccessor"
   ],
+  "client": [],
   "server": [],
   "injectors": {
     "defaultRequire": 1
