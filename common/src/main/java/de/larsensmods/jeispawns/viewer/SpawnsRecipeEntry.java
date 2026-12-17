@@ -7,7 +7,6 @@ import de.larsensmods.ddrvpcore.api.loot.WrappedLootTable;
 import de.larsensmods.ddrvpcore.api.util.NumberProviderUtils;
 import de.larsensmods.ddrvpcore.api.viewer.IRecipeEntry;
 import de.larsensmods.ddrvpcore.api.viewer.ui.SlotWidget;
-import de.larsensmods.ddrvpcore.mixin.*;
 import de.larsensmods.jeispawns.Constants;
 import de.larsensmods.jeispawns.mixin.*;
 import net.minecraft.advancements.predicates.DamageSourcePredicate;
@@ -18,7 +17,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -28,10 +26,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.animal.frog.FrogVariant;
-import net.minecraft.world.entity.animal.frog.FrogVariants;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -74,6 +70,22 @@ public class SpawnsRecipeEntry implements IRecipeEntry {
         return entityType;
     }
 
+    public int getBiomeCount(){
+        return spawnBiomes.size();
+    }
+
+    public Set<ResourceKey<Biome>> getBiomes(){
+        return spawnBiomes.keySet();
+    }
+
+    public MobCategory getCategoryIn(ResourceKey<Biome> biome){
+        return spawnBiomes.getOrDefault(biome, null);
+    }
+
+    public Vector3i getSpawnDataIn(ResourceKey<Biome> biome){
+        return spawnData.getOrDefault(biome, new Vector3i());
+    }
+
     public List<SlotWidget> buildOutputWidgets(int x, int y){
         List<SlotWidget> widgets = new ArrayList<>();
 
@@ -82,8 +94,6 @@ public class SpawnsRecipeEntry implements IRecipeEntry {
             Constants.LOG.warn("No access to level, cannot build loot item slots");
             return List.of();
         }
-
-        //printTableWrapDebug(entityType, lootTable, lookupProvider);
 
         for(WrappedLootPool pool : lootTable.pools()){
             Holder<ContextIntProvider> rolls = pool.rolls(lookupProvider);
@@ -147,7 +157,7 @@ public class SpawnsRecipeEntry implements IRecipeEntry {
                             Constants.LOG.warn("Enchantment Bonus is not looting for {}, it is {}", this.entityType.getDescriptionId(), enchantment.value().getClass().getName());
                         }
                     }else if(condition.value() instanceof LootItemKilledByPlayerCondition playerKill){
-                        tooltip.add(Component.literal("Killed by Players"));
+                        tooltip.add(Component.translatable("jeispawns.itemstack.player_kill"));
                     }else if(condition.value() instanceof LootItemEntityPropertyCondition(Optional<EntityPredicate> predicate1, LootContext.EntityTarget entityTarget)){
                         predicate1.ifPresent(entityPredicate -> ((EntityPredicateAccessor) (Object) entityPredicate).jeispawns$parts().forEach((_, subPredicate) -> {
                             if (subPredicate instanceof VehiclePredicate(EntityPredicate vehicle)) {
@@ -155,7 +165,7 @@ public class SpawnsRecipeEntry implements IRecipeEntry {
                                     if (pred instanceof EntityTypePredicate(HolderSet<EntityType<?>> types)) {
                                         types.forEach(holder -> {
                                             if(entityTarget == LootContext.EntityTarget.THIS) {
-                                                tooltip.add(Component.literal("Riding ").append(holder.value().getDescription()));
+                                                tooltip.add(Component.translatable("jeispawns.itemstack.riding", holder.value().getDescription()));
                                             }else{
                                                 Constants.LOG.warn("Unhandled entityTarget (Vehicle) for {}: {}", this.entityType.getDescriptionId(), entityTarget.toString());
                                             }
@@ -167,7 +177,7 @@ public class SpawnsRecipeEntry implements IRecipeEntry {
                             } else if(subPredicate instanceof EntityTypePredicate(HolderSet<EntityType<?>> types)) {
                                 types.forEach(holder -> {
                                     if(entityTarget == LootContext.EntityTarget.ATTACKER){
-                                        tooltip.add(Component.literal("Attacked by ").append(holder.value().getDescription()));
+                                        tooltip.add(Component.translatable("jeispawns.itemstack.attacked", holder.value().getDescription()));
                                     }else{
                                         Constants.LOG.warn("Unhandled entityTarget (EntityType) for {}: {}", this.entityType.getDescriptionId(), entityTarget.toString());
                                     }
@@ -178,24 +188,24 @@ public class SpawnsRecipeEntry implements IRecipeEntry {
                                 if(minSize != maxSize){
                                     if(minSize != -1){
                                         if(maxSize != -1){
-                                            tooltip.add(Component.literal("Size " + minSize + " - " + maxSize));
+                                            tooltip.add(Component.translatable("jeispawns.itemstack.size_range", minSize, maxSize));
                                         }else{
-                                            tooltip.add(Component.literal("Size " + minSize));
+                                            tooltip.add(Component.translatable("jeispawns.itemstack.size_single", minSize));
                                         }
                                     }else if(maxSize != -1){
-                                        tooltip.add(Component.literal("Size " + maxSize));
+                                        tooltip.add(Component.translatable("jeispawns.itemstack.size_single", maxSize));
                                     }
                                 }else{
                                     if(minSize != -1){
-                                        tooltip.add(Component.literal("Size " + minSize));
+                                        tooltip.add(Component.translatable("jeispawns.itemstack.size_single", minSize));
                                     }
                                 }
                             } else if(subPredicate instanceof EntityFlagsPredicate(Optional<Boolean> isOnGround, Optional<Boolean> isOnFire, Optional<Boolean> isCrouching, Optional<Boolean> isSprinting, Optional<Boolean> isSwimming, Optional<Boolean> isFlying, Optional<Boolean> isBaby, Optional<Boolean> isInWater, Optional<Boolean> isFallFlying)) {
                                 if(isOnFire.isPresent() && isOnFire.get()){
-                                    tooltip.add(Component.literal("Burning"));
+                                    tooltip.add(Component.translatable("jeispawns.itemstack.burning"));
                                 }
                                 if(isBaby.isPresent() && isBaby.get()){
-                                    tooltip.add(Component.literal("Baby"));
+                                    tooltip.add(Component.translatable("jeispawns.itemstack.baby"));
                                 }
                             } else {
                                 Constants.LOG.warn("Unhandled EntityTypePredicate (EntityPropertyCondition outer) for {}: {}", this.entityType.getDescriptionId(), subPredicate.getClass().getName());
@@ -215,7 +225,7 @@ public class SpawnsRecipeEntry implements IRecipeEntry {
                             ((EntityPredicateAccessor) (Object) entityPredicate).jeispawns$parts().forEach((_, subPredicate) -> {
                                 if(subPredicate instanceof EntityTypePredicate(HolderSet<EntityType<?>> types)){
                                     types.forEach(holder -> {
-                                        tooltip.add(Component.literal("Directly killed by ").append(holder.value().getDescription()));
+                                        tooltip.add(Component.translatable("jeispawns.itemstack.direct_kill", holder.value().getDescription()));
                                     });
                                 }else{
                                     Constants.LOG.warn("Unhandled EntityTypePredicate (DamageSourceCondition) direct for {}: {}", this.entityType.getDescriptionId(), subPredicate.getClass().getName());
@@ -226,19 +236,19 @@ public class SpawnsRecipeEntry implements IRecipeEntry {
                             ((EntityPredicateAccessor) (Object) entityPredicate).jeispawns$parts().forEach((_, subPredicate) -> {
                                 if(subPredicate instanceof EntityTypePredicate(HolderSet<EntityType<?>> types)){
                                     types.forEach(holder -> {
-                                        tooltip.add(Component.literal("Killed by ").append(holder.value().getDescription()));
+                                        tooltip.add(Component.translatable("jeispawns.itemstack.kill", holder.value().getDescription()));
                                     });
                                 }else if(subPredicate instanceof EntityExactDataComponentsPredicate(DataComponentExactPredicate exactPredicate)){
                                     ((DataComponentExactPredicateAccessor) (Object) exactPredicate).jeispawns$expectedComponents().forEach(component -> {
                                         if(component.type() == DataComponents.FROG_VARIANT){
                                             Holder<FrogVariant> variantHolder = (Holder<FrogVariant>) component.value();
                                             variantHolder.unwrap().ifLeft(key -> {
-                                                tooltip.add(Component.literal("Frog Variant: " + key.identifier().toString()));
+                                                tooltip.add(Component.translatable("jeispawns.itemstack.frog_variant", key.identifier().toString()));
                                             }).ifRight(variant -> {
                                                 Minecraft.getInstance().level.registryAccess().lookup(Registries.FROG_VARIANT).ifPresentOrElse(registry -> {
                                                     Optional<ResourceKey<FrogVariant>> keyOpt = registry.getResourceKey(variant);
                                                     keyOpt.ifPresent(key -> {
-                                                        tooltip.add(Component.literal("Frog Variant: " + key.identifier().toString()));
+                                                        tooltip.add(Component.translatable("jeispawns.itemstack.frog_variant", key.identifier().toString()));
                                                     });
                                                 }, () -> Constants.LOG.error("Unable to access FrogVariant registry"));
                                             });
@@ -260,7 +270,7 @@ public class SpawnsRecipeEntry implements IRecipeEntry {
                                 }
                             }
                             if(lightningOnly.get()){
-                                tooltip.add(Component.literal("Killed through lightning"));
+                                tooltip.add(Component.translatable("jeispawns.itemstack.lightning_kill"));
                             }
                         }
                     }else{
@@ -275,7 +285,7 @@ public class SpawnsRecipeEntry implements IRecipeEntry {
                             ((EntityPredicateAccessor) (Object) entityPredicate).jeispawns$parts().forEach((_, subPredicate) -> {
                                 if(subPredicate instanceof EntityTypePredicate(HolderSet<EntityType<?>> types)){
                                     types.forEach(holder -> {
-                                        tooltip.add(Component.literal("Not killed by ").append(holder.value().getDescription()));
+                                        tooltip.add(Component.translatable("jeispawns.itemstack.kill_inverted", holder.value().getDescription()));
                                     });
                                 }else{
                                     Constants.LOG.warn("Unhandled inverted EntityTypePredicate (DamageSourceCondition) for {}: {}", this.entityType.getDescriptionId(), subPredicate.getClass().getName());
@@ -307,7 +317,7 @@ public class SpawnsRecipeEntry implements IRecipeEntry {
                             Constants.LOG.warn("Enchantment Count is not looting for {}, it is {}", this.entityType.getDescriptionId(), ((EnchantedCountIncreaseFunctionAccessor) enchantIncreaseFunction).jeispawns$enchantment().value().getClass().getName());
                         }
                     }else if(function.value() instanceof SmeltItemFunction smeltFunction){
-                        tooltip.add(Component.literal("Smelts when burning"));
+                        tooltip.add(Component.translatable("jeispawns.itemstack.smelts"));
                         canSmelt = true; //TODO: Potentially more fine grained?
                     }else if(function.value() instanceof SetPotionFunction setPotionFunction){
                         potion = ((SetPotionFunctionAccessor) setPotionFunction).jeispawns$potion();
@@ -317,31 +327,32 @@ public class SpawnsRecipeEntry implements IRecipeEntry {
                 }
 
                 DecimalFormat percentFormat = new DecimalFormat("0.#%");
+                DecimalFormat regularFormat = new DecimalFormat("0.#");
 
                 if(minDrops != 1 || maxDrops != 1){
                     if(minDrops != maxDrops){
-                        tooltip.add(Component.literal(minDrops + " - " + maxDrops + " items"));
+                        tooltip.add(Component.translatable("jeispawns.itemstack_meta.amount_range", minDrops, maxDrops));
                     }else{
-                        tooltip.add(Component.literal(minDrops + " items"));
+                        tooltip.add(Component.translatable("jeispawns.itemstack_meta.amount_single", minDrops));
                     }
                 }
                 if(minIncreasePerLootingLevel != maxIncreasePerLootingLevel){
-                    tooltip.add(Component.literal("Looting: +" + minIncreasePerLootingLevel + " - +" + maxIncreasePerLootingLevel + " per level"));
+                    tooltip.add(Component.translatable("jeispawns.itemstack_meta.looting_increase_range", regularFormat.format(minIncreasePerLootingLevel), regularFormat.format(maxIncreasePerLootingLevel)));
                 }else if(minIncreasePerLootingLevel != 0f){
-                    tooltip.add(Component.literal("Looting: +" + minIncreasePerLootingLevel + " per level"));
+                    tooltip.add(Component.translatable("jeispawns.itemstack_meta.looting_increase_single", regularFormat.format(minIncreasePerLootingLevel)));
                 }
                 if(baseChance != 1.0f){
-                    tooltip.add(Component.literal(percentFormat.format(baseChance)));
+                    tooltip.add(Component.translatable("jeispawns.itemstack_meta.base_chance", percentFormat.format(baseChance)));
                 }
                 if(lootingBase != baseChance || lootingIncreaseLevel != 0.0f){
-                    tooltip.add(Component.literal("Looting: " + percentFormat.format(lootingBase) + " + " + percentFormat.format(lootingIncreaseLevel) + " per level"));
+                    tooltip.add(Component.translatable("jeispawns.itemstack_meta.looting_chance_increase", percentFormat.format(lootingBase), percentFormat.format(lootingIncreaseLevel)));
                 }
 
                 if((minChancePerEntry != 1 || maxChancePerEntry != 1) && !hasInverted){
                     if(minChancePerEntry != maxChancePerEntry){
-                        tooltip.add(Component.literal("Entry Chance: " + percentFormat.format(minChancePerEntry) + " - " + percentFormat.format(maxChancePerEntry)));
+                        tooltip.add(Component.translatable("jeispawns.itemstack_meta.entry_chance_range", percentFormat.format(minChancePerEntry), percentFormat.format(maxChancePerEntry)));
                     }else{
-                        tooltip.add(Component.literal("Entry Chance: " + percentFormat.format(minChancePerEntry)));
+                        tooltip.add(Component.translatable("jeispawns.itemstack_meta.entry_chance_single", percentFormat.format(minChancePerEntry)));
                     }
                 }
 
@@ -379,76 +390,6 @@ public class SpawnsRecipeEntry implements IRecipeEntry {
         return widgets;
     }
 
-    public static void printTableWrapDebug(EntityType<?> entityType, WrappedLootTable wrapped, HolderLookup.Provider lookupProvider){
-        if(entityType.getDescriptionId().equalsIgnoreCase(EntityTypes.ZOMBIE.getDescriptionId())){
-            Constants.LOG.info("ANALYSING ZOMBIE:");
-            List<WrappedLootPool> wrappedPools = wrapped.pools();
-            Constants.LOG.info(" - Pools: {}", wrappedPools.size());
-            for(int i = 0; i < wrappedPools.size(); i++){
-                WrappedLootPool wrappedPool = wrappedPools.get(i);
-
-                Optional<Holder<LootItemCondition>> wrappedConditionOptional = wrappedPool.condition(lookupProvider);
-
-                Optional<Holder<LootItemFunction>> wrappedFunctionOptional = wrappedPool.modifier(lookupProvider);
-
-                List<WrappedLootPoolEntryContainer> wrappedEntries = wrappedPool.entries();
-
-                Constants.LOG.info(" - - HasCondition: {}, HasFunction: {}, EntryCount: {}", wrappedConditionOptional.isPresent(), wrappedFunctionOptional.isPresent(), wrappedEntries.size());
-                if(wrappedConditionOptional.isPresent()){
-                    LootItemCondition wrappedCondition = wrappedConditionOptional.get().value();
-                    printConditionComparison( wrappedCondition, " - - - ");
-                }
-                if(wrappedFunctionOptional.isPresent()){
-                    LootItemFunction wrappedFunction = wrappedFunctionOptional.get().value();
-                    printFunctionComparison(wrappedFunction, " - - - ");
-                }
-
-                for(int j = 0; j < wrappedEntries.size(); j++){
-                    WrappedLootPoolEntryContainer wrappedEntry = wrappedEntries.get(j);
-                    Constants.LOG.info(" - - - Entry Type {}", wrappedEntry.getClass().getName());
-
-                    wrappedConditionOptional = wrappedEntry.condition(lookupProvider);
-
-                    wrappedFunctionOptional = wrappedEntry.modifier(lookupProvider);
-
-                    Constants.LOG.info(" - - - - HasCondition: {}, HasFunction: {}", wrappedConditionOptional.isPresent(), wrappedFunctionOptional.isPresent());
-                    if(wrappedConditionOptional.isPresent()){
-                        LootItemCondition wrappedCondition = wrappedConditionOptional.get().value();
-                        printConditionComparison(wrappedCondition, " - - - - - ");
-                    }
-                    if(wrappedFunctionOptional.isPresent()){
-                        LootItemFunction wrappedFunction = wrappedFunctionOptional.get().value();
-                        printFunctionComparison(wrappedFunction, " - - - - - ");
-                    }
-                }
-            }
-        }
-    }
-
-    private static void printConditionComparison(LootItemCondition wrappedCondition, String prefix){
-        Constants.LOG.info(prefix + "Condition Types: {}", wrappedCondition.getClass().getName());
-        if(wrappedCondition instanceof CompositeLootItemCondition wrappedComposite){
-            HolderSet<LootItemCondition> wrappedTerms = ((CompositeLootItemConditionAccessor) wrappedComposite).ddrvpc$terms();
-            Constants.LOG.info(prefix + "- Term Count: {}", wrappedTerms.size());
-            Constants.LOG.info(prefix + "- - Wrapped Terms:");
-            wrappedTerms.forEach(termHolder -> {
-                Constants.LOG.info(prefix + "- - - {}", termHolder.value().getClass().getName());
-            });
-        }
-    }
-
-    private static void printFunctionComparison(LootItemFunction wrappedFunction, String prefix){
-        Constants.LOG.info(prefix + "Function Types: {}", wrappedFunction.getClass().getName());
-        if(wrappedFunction instanceof SequenceFunction wrappedSequence){
-            HolderSet<LootItemFunction> wrappedFunctions = ((SequenceFunctionAccessor) wrappedSequence).ddrvpc$functions();
-            Constants.LOG.info(prefix + "- Function Count: {}", wrappedFunctions.size());
-            Constants.LOG.info(prefix + "- - Wrapped Functions:");
-            wrappedFunctions.forEach(funcHolder -> {
-                Constants.LOG.info(prefix + "- - - {}", funcHolder.value().getClass().getName());
-            });
-        }
-    }
-
     @Override
     public @NotNull Identifier category() {
         return SpawnsCategory.SPAWNS_CATEGORY;
@@ -462,6 +403,9 @@ public class SpawnsRecipeEntry implements IRecipeEntry {
 
     @Override
     public @NotNull List<ItemLike> resultStacks() {
-        return LootUtils.getAllPossibleItems(lootTable).stream().map(Holder::value).collect(Collectors.toList());
+        Optional<Holder<Item>> spawnEgg = SpawnEggItem.byId(entityType);
+        List<ItemLike> items = LootUtils.getAllPossibleItems(lootTable).stream().map(Holder::value).collect(Collectors.toCollection(ArrayList::new));
+        spawnEgg.ifPresent(holder -> items.add(holder.value()));
+        return items;
     }
 }

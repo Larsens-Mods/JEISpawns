@@ -1,0 +1,35 @@
+{
+  "jeispawns.title": "Mob Drops/Spawning",
+  "jeispawns.biomes": "Biomes:",
+  "jeispawns.biome_search": "Search Biomes",
+  "jeispawns.no_data": "JEISpawns was unable to load data. If you are playing on a server, this is likely because the server does not have JEISpawns installed. Install JEISpawns on the server or join a singleplayer world first to lookup spawning data.",
+
+  "jeispawns.recipelist.spawns_in": "Spawns in:",
+  "jeispawns.recipelist.n_biomes": "%s Biomes",
+
+  "jeispawns.biomelist.as_group_single": "as %s (Groups: %s)",
+  "jeispawns.biomelist.as_group_range": "as %s (Groups: %s to %s)",
+
+  "jeispawns.itemstack.player_kill": "Killed by Player",
+  "jeispawns.itemstack.direct_kill": "Killed directly by %s",
+  "jeispawns.itemstack.kill": "Killed by %s",
+  "jeispawns.itemstack.kill_inverted": "Not killed by %s",
+  "jeispawns.itemstack.lightning_kill": "Killed by lightning",
+  "jeispawns.itemstack.burning": "On fire",
+  "jeispawns.itemstack.smelts": "Smelts when on fire",
+  "jeispawns.itemstack.baby": "Baby only",
+  "jeispawns.itemstack.riding": "Riding %s",
+  "jeispawns.itemstack.size_single": "Size %s",
+  "jeispawns.itemstack.size_range": "Sizes %s to %s",
+  "jeispawns.itemstack.attacked": "Attacked by %s",
+  "jeispawns.itemstack.frog_variant": "Frog variant: %s",
+
+  "jeispawns.itemstack_meta.amount_single": "Drops %s items",
+  "jeispawns.itemstack_meta.amount_range": "Drops between %s and %s items",
+  "jeispawns.itemstack_meta.looting_increase_single": "Looting: +%s per level",
+  "jeispawns.itemstack_meta.looting_increase_range": "Looting: Between +%s and +%s per level",
+  "jeispawns.itemstack_meta.base_chance": "Drops %s",
+  "jeispawns.itemstack_meta.looting_chance_increase": "Looting: %s and +%s per additional level",
+  "jeispawns.itemstack_meta.entry_chance_single": "Pick chance: %s",
+  "jeispawns.itemstack_meta.entry_chance_range": "Pick chance: Between %s and %s"
+}

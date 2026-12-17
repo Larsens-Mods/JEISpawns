@@ -1,11 +1,11 @@
 package de.larsensmods.jeispawns.viewer;
 
 import de.larsensmods.ddrvpcore.api.viewer.ICategory;
-import de.larsensmods.ddrvpcore.api.viewer.ui.EntityWidget;
-import de.larsensmods.ddrvpcore.api.viewer.ui.IRecipeWidget;
-import de.larsensmods.ddrvpcore.api.viewer.ui.LabelWidget;
-import de.larsensmods.ddrvpcore.api.viewer.ui.SlotWidget;
+import de.larsensmods.ddrvpcore.api.viewer.ui.*;
 import de.larsensmods.jeispawns.Constants;
+import de.larsensmods.jeispawns.gui.BiomeListScreen;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -35,12 +35,12 @@ public class SpawnsCategory implements ICategory<SpawnsRecipeEntry> {
 
     @Override
     public @NotNull Component categoryTitle() {
-        return Component.literal("ViewerSpawns");
+        return Component.translatable("jeispawns.title");
     }
 
     @Override
     public @NotNull ItemLike categoryIconItem() {
-        return Items.TRIAL_SPAWNER;
+        return Items.SPAWNER;
     }
 
     @Override
@@ -70,6 +70,14 @@ public class SpawnsCategory implements ICategory<SpawnsRecipeEntry> {
         for(int i = outputSlots.size(); i < 8; i++){
             widgets.add(new SlotWidget(6 + 18 * i, 76).setOutput());
         }
+
+        widgets.add(new LabelWidget(90, 24, Component.translatable("jeispawns.recipelist.spawns_in")));
+        widgets.add(new ButtonWidget(90, 36, 56, 16, Component.translatable("jeispawns.recipelist.n_biomes", entry.getBiomeCount())).setOnClick(button -> {
+            Screen currentScreen = Minecraft.getInstance().gui.screen();
+            Minecraft.getInstance().setScreenAndShow(
+                    new BiomeListScreen(entry, currentScreen)
+            );
+        }));
 
         return widgets;
     }
