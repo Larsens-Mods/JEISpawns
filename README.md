@@ -1,32 +1,39 @@
-# MultiLoader Template
+# JEI Spawns
+JEI Spawns is an addon mod for Just Enough Items (JEI) and Roughly Enough Items (REI) that adds information on mob spawning and mob loot in a very complete and compatible way.
 
-This project provides a Gradle project template that can compile Minecraft mods for multiple modloaders using a common project for the sources. This project does not require any third party libraries or dependencies. If you have any questions or want to discuss the project, please join our [Discord](https://discord.myceliummod.network).
+## Download
+You can download JEI WorldGen from the following links:
+ - [Modrinth](https://modrinth.com/mod/jei-spawns)
+ - [CurseForge](https://www.curseforge.com/minecraft/mc-mods/jei-spawns)
 
-## Getting Started
+This mod depends on [DDRVPCore](https://github.com/Larsens-Mods/DDRVPCore):
+ - [Modrinth](https://modrinth.com/mod/ddrvpcore)
+ - [CurseForge](https://www.curseforge.com/minecraft/mc-mods/ddrvpcore)
 
-### IntelliJ IDEA
-This guide will show how to import the MultiLoader Template into IntelliJ IDEA. The setup process is roughly equivalent to setting up the modloaders independently and should be very familiar to anyone who has worked with their MDKs.
+On your client you need to additionally install either Just Enough Items (JEI):
+ - [Modrinth](https://modrinth.com/mod/jei)
+ - [CurseForge](https://www.curseforge.com/minecraft/mc-mods/jei)
 
-1. Clone or download this repository to your computer.
-2. Configure the project by setting the properties in the `gradle.properties` file. You will also need to change the `rootProject.name`  property in `settings.gradle`, this should match the folder name of your project, or else IDEA may complain.
-3. Open the template's root folder as a new project in IDEA. This is the folder that contains this README.md file and the gradlew executable.
-4. If your default JVM/JDK is not Java 25 you will encounter an error when opening the project. This error is fixed by going to `File > Settings > Build, Execution, Deployment > Build Tools > Gradle > Gradle JVM` and changing the value to a valid Java 25 JVM. You will also need to set the Project SDK to Java 25. This can be done by going to `File > Project Structure > Project SDK`. Once both have been set open the Gradle tab in IDEA and click the refresh button to reload the project.
-5. Open your Run/Debug Configurations. Under the `Application` category there should now be options to run NeoForge projects, and under the `Gradle` category there should now be options to run Fabric projects. Select one of the client options and try to run it.
-6. Assuming you were able to run the game in step 5 your workspace should now be set up.
+Or Roughly Enough Items (REI):
+- [Modrinth](https://modrinth.com/mod/rei)
+- [CurseForge](https://www.curseforge.com/minecraft/mc-mods/roughly-enough-items)
 
-### Eclipse
-While it is possible to use this template in Eclipse it is not recommended. During the development of this template multiple critical bugs and quirks related to Eclipse were found at nearly every level of the required build tools. While we continue to work with these tools to report and resolve issues support for projects like these are not there yet. For now Eclipse is considered unsupported by this project. The development cycle for build tools is notoriously slow so there are no ETAs available.
+If you use the Fabric version of JEI Spawns, you also need to install FabricAPI:
+ - [Modrinth](https://modrinth.com/mod/fabric-api)
+ - [CurseForge](https://www.curseforge.com/minecraft/mc-mods/fabric-api)
 
-## Development Guide
-When using this template the majority of your mod should be developed in the `common` project. The `common` project is compiled against the vanilla game and is used to hold code that is shared between the different loader-specific versions of your mod. The `common` project has no knowledge or access to ModLoader specific code, apis, or concepts. Code that requires something from a specific loader must be done through the project that is specific to that loader, such as the `fabric` or `neoforge` projects.
+![Drop overview example](https://cdn.modrinth.com/data/NMcrVNkx/images/933e2a04112f995aeb001c606306e2aed634b333.png)
 
-Loader specific projects such as the `fabric` and `neoforge` project are used to load the `common` project into the game. These projects also define code that is specific to that loader. Loader specific projects can access all the code in the `common` project. It is important to remember that the `common` project can not access code from loader specific projects.
+## How does it work?
+JEI Spawns allows you to view spawn and loot information for almost all mobs in the world, including those of other mods.
+It reads the information directly from the biome and loot data of the (integrated) server, so it is based on the actual configuration used in the save.
+This makes the shown information very complete and JEI Spawns able to show information for all mods that use the standard Minecraft registry system, without needing specific support for each mod.
 
-## Removing Platforms and Loaders
-While this template has support for many modloaders, new loaders may appear in the future, and existing loaders may become less relevant.
+## Multiplayer and Servers
+As JEI Spawns reads the ore generation information directly from the biome and loot data and this data is only available on the server side,
+it is recommended to install JEI Spawns on the server as well.
 
-Removing loader specific projects is as easy as deleting the folder, and removing the `include('projectname')` line from the `settings.gradle` file.
-For example if you wanted to remove support for `forge` you would follow the following steps:
+If you cannot install JEI Spawns on the server, the information can not be received from the server, so the client will not show any Spawning information.
+You can however join a singleplayer save before joining the server; in this case JEI Spawns will keep the cached information from the singleplayer save and show it while you are on the server.
 
-1. Delete the subproject folder. For example, delete `MultiLoader-Template/forge`.
-2. Remove the project from `settings.gradle`. For example, remove `include('forge')`. 
+As JEI Spawns is entirely optional, you can join servers with JEI Spawns even if you don't have the mod yourself.
